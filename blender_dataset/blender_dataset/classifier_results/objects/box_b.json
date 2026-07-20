@@ -1,0 +1,14 @@
+{
+  "object_id": "box_300_200_200",
+  "source_file": "models/stl/Короб 300х200х200.stl",
+  "class_id": "B",
+  "target_zone": "B",
+  "dimensions_mm": [
+    301.0,
+    200.5,
+    200.0
+  ],
+  "has_circular_section": false,
+  "is_dimension_valid": true,
+  "reason": "dimensions_valid"
+}

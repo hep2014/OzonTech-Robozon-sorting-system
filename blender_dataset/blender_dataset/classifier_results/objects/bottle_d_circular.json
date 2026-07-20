@@ -1,0 +1,14 @@
+{
+  "object_id": "bottle_circular",
+  "source_file": "models/stl/bottle.stl",
+  "class_id": "D",
+  "target_zone": "D",
+  "dimensions_mm": [
+    80.0,
+    80.0,
+    240.0
+  ],
+  "has_circular_section": true,
+  "is_dimension_valid": false,
+  "reason": "circular_section_detected"
+}

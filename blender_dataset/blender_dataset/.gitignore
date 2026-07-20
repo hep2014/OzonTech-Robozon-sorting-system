@@ -1,0 +1,16 @@
+*.blend1
+*.blend2
+*.blend@
+*.blend.lock
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.vscode/
+.idea/
+output/
+tmp/
+temp/
+*.tmp
+*.log

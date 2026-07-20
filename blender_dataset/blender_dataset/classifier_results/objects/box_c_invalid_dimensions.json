@@ -1,0 +1,14 @@
+{
+  "object_id": "box_400_400_300",
+  "source_file": "models/stl/box_400_400_300.stl",
+  "class_id": "C",
+  "target_zone": "C",
+  "dimensions_mm": [
+    400.0,
+    400.0,
+    300.0
+  ],
+  "has_circular_section": false,
+  "is_dimension_valid": false,
+  "reason": "dimensions_invalid"
+}

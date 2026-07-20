@@ -1,0 +1,129 @@
+{
+  "models_directory": "models/stl",
+  "output_directory": "output",
+  "images_per_model": 5,
+  "seed": 42,
+  "source_units": "millimeters",
+  "scene_units": "meters",
+  "render_engine": "BLENDER_EEVEE",
+  "resolution_x": 1280,
+  "resolution_y": 720,
+  "resolution_percentage": 100,
+  "file_format": "PNG",
+  "cameras": [
+    "CAM_RGB_TOP"
+  ],
+  "scene_objects": {
+    "conveyor": "CONVEYOR_BELT",
+    "spawn_point": "PRODUCT_SPAWN_POINT",
+    "products_collection": "PRODUCTS",
+    "camera_zone": "CAMERA_ZONE",
+    "main_light": "LIGHT_MAIN",
+    "fill_light": "LIGHT_FILL",
+    "side_light": "LIGHT_SIDE"
+  },
+  "routing": {
+    "points": {
+      "start": [
+        0.0,
+        -3.4
+      ],
+      "camera": [
+        0.0,
+        -1.0
+      ],
+      "sorter": [
+        0.0,
+        1.8
+      ],
+      "stop_before_sorter": [
+        0.0,
+        1.1
+      ],
+      "b_end": [
+        0.0,
+        4.2
+      ],
+      "c_end": [
+        -2.3,
+        1.8
+      ],
+      "d_end": [
+        2.3,
+        1.8
+      ]
+    }
+  },
+  "animation": {
+    "frame_start": 1,
+    "camera_frame": 60,
+    "camera_capture_frame": 65,
+    "camera_hold_end": 75,
+    "sorter_frame": 120,
+    "actuator_start_frame": 125,
+    "actuator_extended_frame": 140,
+    "actuator_retract_frame": 155,
+    "destination_frame": 180,
+    "frame_end": 200,
+    "fps": 30
+  },
+  "actuators": {
+    "C": {
+      "objects": [
+        "ACTUATOR_C_ROD",
+        "ACTUATOR_C_PUSHER"
+      ],
+      "extension_axis": "X",
+      "extension_distance_m": -0.45
+    },
+    "D": {
+      "objects": [
+        "ACTUATOR_D_ROD",
+        "ACTUATOR_D_PUSHER"
+      ],
+      "extension_axis": "X",
+      "extension_distance_m": 0.45
+    }
+  },
+  "physical_validation": {
+    "conveyor_clearance_m": 0.02
+  },
+  "placement": {
+    "position_x_min": -0.15,
+    "position_x_max": 0.15,
+    "position_y_min": -0.25,
+    "position_y_max": 0.25,
+    "rotation_z_min_deg": 0.0,
+    "rotation_z_max_deg": 360.0,
+    "allow_rotation_x": false,
+    "allow_rotation_y": false,
+    "max_attempts": 10,
+    "minimum_visible_fraction": 0.95
+  },
+  "lighting": {
+    "randomize": false,
+    "main_energy_min": 250.0,
+    "main_energy_max": 250.0,
+    "fill_energy_min": 80.0,
+    "fill_energy_max": 80.0,
+    "side_energy_min": 50.0,
+    "side_energy_max": 50.0
+  },
+  "materials": {
+    "preserve_original": true,
+    "assign_random_material_if_missing": true,
+    "roughness_min": 0.25,
+    "roughness_max": 0.8,
+    "metallic_min": 0.0,
+    "metallic_max": 0.2
+  },
+  "save_rgb": true,
+  "save_mask": true,
+  "save_depth": true,
+  "save_metadata": true,
+  "continue_on_error": true,
+  "classifier_results": {
+    "enabled": false,
+    "path": "classifier_results/summary.csv"
+  }
+}
