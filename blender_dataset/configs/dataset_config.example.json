@@ -1,5 +1,5 @@
 {
-  "models_directory": "models/stl",
+  "models_directory": "../models",
   "output_directory": "output",
   "images_per_model": 5,
   "seed": 42,

@@ -1,14 +1,14 @@
 {
   "object_id": "pen_small_dimension",
-  "source_file": "models/stl/pen.stl",
+  "source_file": "../models/Ручка.stl",
   "class_id": "C",
   "target_zone": "C",
   "dimensions_mm": [
-    120.0,
-    8.0,
-    8.0
+    148.46,
+    13.086,
+    9.0
   ],
   "has_circular_section": false,
   "is_dimension_valid": false,
-  "reason": "dimension_below_10_mm"
+  "reason": "dimensions_out_of_range"
 }

@@ -1,6 +1,6 @@
 {
   "object_id": "unknown_route",
-  "source_file": "models/stl/Короб 300х200х200.stl",
+  "source_file": "../models/Короб 300х200х200.stl",
   "class_id": "X",
   "target_zone": "X",
   "dimensions_mm": [

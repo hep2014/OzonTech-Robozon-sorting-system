@@ -15,6 +15,7 @@ param(
     [string]$VideoFormat = "none"
 )
 
+$ProjectRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
 $arguments = @(
     "scenes/sorting_scene.blend",
     "--background",
@@ -32,29 +33,37 @@ $arguments = @(
     $VideoFormat
 )
 
-if ($ResultJson) {
-    $arguments += @("--result-json", $ResultJson)
+Push-Location $ProjectRoot
+try {
+    if ($ResultJson) {
+        $arguments += @("--result-json", $ResultJson)
+    }
+
+    if ($Render) {
+        $arguments += "--render"
+    }
+
+    if ($SaveDepth) {
+        $arguments += "--save-depth"
+    }
+
+    if ($SaveMask) {
+        $arguments += "--save-mask"
+    }
+
+    if ($Strict) {
+        $arguments += "--strict"
+    }
+
+    if ($FrameEnd -gt 0) {
+        $arguments += @("--frame-end", "$FrameEnd")
+    }
+
+    & $BlenderPath @arguments
+    $ExitCode = $LASTEXITCODE
+}
+finally {
+    Pop-Location
 }
 
-if ($Render) {
-    $arguments += "--render"
-}
-
-if ($SaveDepth) {
-    $arguments += "--save-depth"
-}
-
-if ($SaveMask) {
-    $arguments += "--save-mask"
-}
-
-if ($Strict) {
-    $arguments += "--strict"
-}
-
-if ($FrameEnd -gt 0) {
-    $arguments += @("--frame-end", "$FrameEnd")
-}
-
-& $BlenderPath @arguments
-exit $LASTEXITCODE
+exit $ExitCode

@@ -9,7 +9,7 @@
 - `scripts/generate_dataset.py` — batch-генератор RGB, mask, depth, annotation и manifest.
 - `scripts/stl_to_png.py` — утилита STL/модель в один PNG.
 - `scripts/blender_pipeline.py` — общий код импорта, масштаба, рендера, depth, mask, bbox и анимации.
-- `configs/dataset_config.json` — рабочая конфигурация.
+- `configs/dataset_config.json` — рабочая конфигурация, по умолчанию берёт модели из `../models`.
 - `configs/dataset_config.example.json` — переносимый пример конфигурации.
 - `classifier_results/objects/*.json` — примеры результатов внешнего классификатора.
 
@@ -47,12 +47,12 @@
 
 ## Установка
 
-Склонируйте или скопируйте проект в любую папку. В исходном коде не нужно менять пути. Единственный абсолютный путь, который указывает пользователь, это путь к `blender.exe` или бинарнику `blender`.
+Склонируйте или скопируйте проект в любую папку. В исходном коде не нужно менять пути. Команды ниже выполняются из папки `blender_dataset`; launcher-скрипты сами переходят в неё перед запуском Blender. Единственный абсолютный путь, который указывает пользователь, это путь к `blender.exe` или бинарнику `blender`.
 
 Пример пути Blender на Windows:
 
 ```powershell
-E:\SteamLibrary\steamapps\common\Blender\blender.exe
+C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe
 ```
 
 ## Preview
@@ -60,19 +60,19 @@ E:\SteamLibrary\steamapps\common\Blender\blender.exe
 Windows PowerShell:
 
 ```powershell
-& "C:\Path\To\Blender\blender.exe" scenes/sorting_scene.blend --background --python scripts/run_sorting_scene.py -- --model "models/stl/Короб 300х200х200.stl" --output-dir output/preview --config configs/dataset_config.json --preview
+& "C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe" scenes/sorting_scene.blend --background --python scripts/run_sorting_scene.py -- --model "../models/Короб 300х200х200.stl" --output-dir output/preview --config configs/dataset_config.json --preview
 ```
 
 Через launcher:
 
 ```powershell
-.\run_preview.ps1 -BlenderPath "C:\Path\To\Blender\blender.exe" -Model "models/stl/Короб 300х200х200.stl" -OutputDir "output/preview"
+.\run_preview.ps1 -BlenderPath "C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe" -Model "../models/Короб 300х200х200.stl" -OutputDir "output/preview"
 ```
 
 Linux/macOS:
 
 ```bash
-./run_preview.sh /path/to/blender "models/stl/Короб 300х200х200.stl" output/preview
+./run_preview.sh /path/to/blender "../models/Короб 300х200х200.stl" output/preview
 ```
 
 Ожидаемый результат: `rgb/*.png`, `mask/*.png`, `depth/*.exr`, `metadata.json`, `run.log`, статус `completed`.
@@ -80,20 +80,30 @@ Linux/macOS:
 ## Один Sorting Run
 
 ```powershell
-& "C:\Path\To\Blender\blender.exe" scenes/sorting_scene.blend --background --python scripts/run_sorting_scene.py -- --model "models/stl/Короб 300х200х200.stl" --result-json classifier_results/objects/box_b.json --output-dir output/box_b_run --config configs/dataset_config.json --seed 42 --animate --render --save-depth --save-mask
+& "C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe" scenes/sorting_scene.blend --background --python scripts/run_sorting_scene.py -- --model "../models/Короб 300х200х200.stl" --result-json classifier_results/objects/box_b.json --output-dir output/box_b_run --config configs/dataset_config.json --seed 42 --animate --render --save-depth --save-mask
 ```
 
 Короткий тест frame sequence:
 
 ```powershell
-& "C:\Path\To\Blender\blender.exe" scenes/sorting_scene.blend --background --python scripts/run_sorting_scene.py -- --model "models/stl/Короб 300х200х200.stl" --result-json classifier_results/objects/box_b.json --output-dir output/route_b_frames_test --config configs/dataset_config.json --animate --render --frame-end 12 --no-save-depth --no-save-mask
+& "C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe" scenes/sorting_scene.blend --background --python scripts/run_sorting_scene.py -- --model "../models/Короб 300х200х200.stl" --result-json classifier_results/objects/box_b.json --output-dir output/route_b_frames_test --config configs/dataset_config.json --animate --render --frame-end 12 --no-save-depth --no-save-mask
 ```
 
 Для MP4:
 
 ```powershell
-& "C:\Path\To\Blender\blender.exe" scenes/sorting_scene.blend --background --python scripts/run_sorting_scene.py -- --model "models/stl/Короб 300х200х200.stl" --result-json classifier_results/objects/box_b.json --output-dir output/route_b_video_test --config configs/dataset_config.json --animate --render --frame-end 12 --video-format mp4 --no-save-depth --no-save-mask
+& "C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe" scenes/sorting_scene.blend --background --python scripts/run_sorting_scene.py -- --model "../models/Короб 300х200х200.stl" --result-json classifier_results/objects/box_b.json --output-dir output/route_b_video_test --config configs/dataset_config.json --animate --render --frame-end 12 --video-format mp4 --no-save-depth --no-save-mask
 ```
+
+## End-to-End из корня репозитория
+
+Скрипт `scripts/run_end_to_end.py` сначала классифицирует STL/STEP модель основным Python-пайплайном, сохраняет `classifier_result.json`, затем запускает Blender-сцену с этим JSON. Для STEP/STP он ищет соседний STL/OBJ/GLTF/GLB с тем же именем, потому что Blender-сцена не импортирует STEP напрямую.
+
+```powershell
+.\.venv\Scripts\python.exe scripts\run_end_to_end.py "models\Бутылка.stp" --output-dir "blender_dataset\output\end_to_end_bottle"
+```
+
+Ожидаемый результат: `classifier_result.json`, `metadata.json`, `rgb/*.png`, `run.log`, статус `completed`.
 
 ## Classifier JSON
 
@@ -145,13 +155,13 @@ output/<run_id>/
 Один файл:
 
 ```powershell
-& "C:\Path\To\Blender\blender.exe" scenes/sorting_scene.blend --background --python scripts/generate_dataset.py -- --model "models/stl/Короб 300х200х200.stl" --output-dir output/dataset --config configs/dataset_config.json --images-per-model 1 --seed 42
+& "C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe" scenes/sorting_scene.blend --background --python scripts/generate_dataset.py -- --model "../models/Короб 300х200х200.stl" --output-dir output/dataset --config configs/dataset_config.json --images-per-model 1 --seed 42
 ```
 
 Папка рекурсивно:
 
 ```powershell
-& "C:\Path\To\Blender\blender.exe" scenes/sorting_scene.blend --background --python scripts/generate_dataset.py -- --models-dir models/stl --output-dir output/dataset --config configs/dataset_config.json --images-per-model 5 --seed 42 --continue-on-error
+& "C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe" scenes/sorting_scene.blend --background --python scripts/generate_dataset.py -- --models-dir ../models --output-dir output/dataset --config configs/dataset_config.json --images-per-model 5 --seed 42 --continue-on-error
 ```
 
 Ожидаемый результат:
@@ -178,7 +188,7 @@ sample_id,object_id,source_file,rgb_file,mask_file,depth_file,camera,bbox_x_min,
 ## STL To PNG
 
 ```powershell
-& "C:\Path\To\Blender\blender.exe" scenes/sorting_scene.blend --background --python scripts/stl_to_png.py -- --model "models/stl/Короб 300х200х200.stl" --output output/box.png --config configs/dataset_config.json
+& "C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe" scenes/sorting_scene.blend --background --python scripts/stl_to_png.py -- --model "../models/Короб 300х200х200.stl" --output output/box.png --config configs/dataset_config.json
 ```
 
 Ожидаемый результат: один PNG по указанному пути.
@@ -187,7 +197,7 @@ sample_id,object_id,source_file,rgb_file,mask_file,depth_file,camera,bbox_x_min,
 
 Основные поля `configs/dataset_config.json`:
 
-- `models_directory` — относительная папка моделей.
+- `models_directory` — относительная папка моделей, сейчас `../models`.
 - `output_directory` — папка вывода по умолчанию.
 - `images_per_model` — число samples на модель для batch.
 - `seed` — базовый seed.
@@ -212,12 +222,12 @@ Batch-генератор использует локальный deterministic r
 
 ## Acceptance Tests
 
-Запускать из корня проекта.
+Запускать из папки `blender_dataset`. Launcher-скрипты можно вызывать из любой папки: они сами переходят в свой каталог.
 
 1. Preview:
 
 ```powershell
-& "E:\SteamLibrary\steamapps\common\Blender\blender.exe" scenes/sorting_scene.blend --background --python scripts/run_sorting_scene.py -- --model "models/stl/Короб 300х200х200.stl" --output-dir output/refactor_preview_3 --config configs/dataset_config.json --preview
+& "C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe" scenes/sorting_scene.blend --background --python scripts/run_sorting_scene.py -- --model "../models/Короб 300х200х200.stl" --output-dir output/refactor_preview_3 --config configs/dataset_config.json --preview
 ```
 
 Ожидаемо: код `0`, RGB/mask/depth существуют, metadata `status=completed`, `source_scale=0.001`, размеры около `301 x 200.5 x 200 мм`.
@@ -225,7 +235,7 @@ Batch-генератор использует локальный deterministic r
 2. B-route:
 
 ```powershell
-& "E:\SteamLibrary\steamapps\common\Blender\blender.exe" scenes/sorting_scene.blend --background --python scripts/run_sorting_scene.py -- --model "models/stl/Короб 300х200х200.stl" --result-json classifier_results/objects/box_b.json --output-dir output/route_b_test --config configs/dataset_config.json --animate --seed 42
+& "C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe" scenes/sorting_scene.blend --background --python scripts/run_sorting_scene.py -- --model "../models/Короб 300х200х200.stl" --result-json classifier_results/objects/box_b.json --output-dir output/route_b_test --config configs/dataset_config.json --animate --seed 42
 ```
 
 Ожидаемо: `status=completed`, `class_id=B`, `active_actuator=null`, `final_position=[0.0,4.2,~0.96]`.
@@ -233,7 +243,7 @@ Batch-генератор использует локальный deterministic r
 3. C-route:
 
 ```powershell
-& "E:\SteamLibrary\steamapps\common\Blender\blender.exe" scenes/sorting_scene.blend --background --python scripts/run_sorting_scene.py -- --model "models/stl/Короб 300х200х200.stl" --result-json classifier_results/objects/box_c_invalid_dimensions.json --output-dir output/route_c_test --config configs/dataset_config.json --animate --seed 42
+& "C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe" scenes/sorting_scene.blend --background --python scripts/run_sorting_scene.py -- --model "../models/Короб 400х400х300.stl" --result-json classifier_results/objects/box_c_invalid_dimensions.json --output-dir output/route_c_test --config configs/dataset_config.json --animate --seed 42
 ```
 
 Ожидаемо: `status=completed`, `active_actuator=C`, `final_position=[-2.3,1.8,~0.96]`.
@@ -241,7 +251,7 @@ Batch-генератор использует локальный deterministic r
 4. D-route:
 
 ```powershell
-& "E:\SteamLibrary\steamapps\common\Blender\blender.exe" scenes/sorting_scene.blend --background --python scripts/run_sorting_scene.py -- --model "models/stl/Короб 300х200х200.stl" --result-json classifier_results/objects/bottle_d_circular.json --output-dir output/route_d_test --config configs/dataset_config.json --animate --seed 42
+& "C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe" scenes/sorting_scene.blend --background --python scripts/run_sorting_scene.py -- --model "../models/Бутылка.stl" --result-json classifier_results/objects/bottle_d_circular.json --output-dir output/route_d_test --config configs/dataset_config.json --animate --seed 42
 ```
 
 Ожидаемо: `status=completed`, `active_actuator=D`, `final_position=[2.3,1.8,~0.96]`.
@@ -249,7 +259,7 @@ Batch-генератор использует локальный deterministic r
 5. Unknown class non-strict:
 
 ```powershell
-& "E:\SteamLibrary\steamapps\common\Blender\blender.exe" scenes/sorting_scene.blend --background --python scripts/run_sorting_scene.py -- --model "models/stl/Короб 300х200х200.stl" --result-json classifier_results/objects/unknown_class.json --output-dir output/unknown_route_test --config configs/dataset_config.json --animate --no-save-depth --no-save-mask
+& "C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe" scenes/sorting_scene.blend --background --python scripts/run_sorting_scene.py -- --model "../models/Короб 300х200х200.stl" --result-json classifier_results/objects/unknown_class.json --output-dir output/unknown_route_test --config configs/dataset_config.json --animate --no-save-depth --no-save-mask
 ```
 
 Ожидаемо: код `0`, metadata `status=error`, `final_position=[0.0,1.1,~0.96]`, актуаторы не активированы.
@@ -257,7 +267,7 @@ Batch-генератор использует локальный deterministic r
 6. Unknown class strict:
 
 ```powershell
-& "E:\SteamLibrary\steamapps\common\Blender\blender.exe" scenes/sorting_scene.blend --background --python scripts/run_sorting_scene.py -- --model "models/stl/Короб 300х200х200.stl" --result-json classifier_results/objects/unknown_class.json --output-dir output/unknown_route_strict_test --config configs/dataset_config.json --animate --no-save-depth --no-save-mask --strict
+& "C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe" scenes/sorting_scene.blend --background --python scripts/run_sorting_scene.py -- --model "../models/Короб 300х200х200.stl" --result-json classifier_results/objects/unknown_class.json --output-dir output/unknown_route_strict_test --config configs/dataset_config.json --animate --no-save-depth --no-save-mask --strict
 ```
 
 Ожидаемо: код `2`, metadata `status=error`.
@@ -265,7 +275,7 @@ Batch-генератор использует локальный deterministic r
 7. Frame sequence:
 
 ```powershell
-& "E:\SteamLibrary\steamapps\common\Blender\blender.exe" scenes/sorting_scene.blend --background --python scripts/run_sorting_scene.py -- --model "models/stl/Короб 300х200х200.stl" --result-json classifier_results/objects/box_b.json --output-dir output/route_b_frames_test --config configs/dataset_config.json --animate --render --frame-end 12 --no-save-depth --no-save-mask
+& "C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe" scenes/sorting_scene.blend --background --python scripts/run_sorting_scene.py -- --model "../models/Короб 300х200х200.stl" --result-json classifier_results/objects/box_b.json --output-dir output/route_b_frames_test --config configs/dataset_config.json --animate --render --frame-end 12 --no-save-depth --no-save-mask
 ```
 
 Ожидаемо: 12 PNG в `frames`, metadata `animation_frame_files` содержит 12 путей.
@@ -273,7 +283,7 @@ Batch-генератор использует локальный deterministic r
 8. MP4:
 
 ```powershell
-& "E:\SteamLibrary\steamapps\common\Blender\blender.exe" scenes/sorting_scene.blend --background --python scripts/run_sorting_scene.py -- --model "models/stl/Короб 300х200х200.stl" --result-json classifier_results/objects/box_b.json --output-dir output/route_b_video_test_2 --config configs/dataset_config.json --animate --render --frame-end 12 --video-format mp4 --no-save-depth --no-save-mask
+& "C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe" scenes/sorting_scene.blend --background --python scripts/run_sorting_scene.py -- --model "../models/Короб 300х200х200.stl" --result-json classifier_results/objects/box_b.json --output-dir output/route_b_video_test_2 --config configs/dataset_config.json --animate --render --frame-end 12 --video-format mp4 --no-save-depth --no-save-mask
 ```
 
 Ожидаемо: `video/box_300_200_200.mp4` существует, `video_error=null`.
@@ -281,7 +291,7 @@ Batch-генератор использует локальный deterministic r
 9. Dataset smoke:
 
 ```powershell
-& "E:\SteamLibrary\steamapps\common\Blender\blender.exe" scenes/sorting_scene.blend --background --python scripts/generate_dataset.py -- --model "models/stl/Короб 300х200х200.stl" --output-dir output/dataset_smoke_test --config configs/dataset_config.json --images-per-model 1 --seed 42
+& "C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe" scenes/sorting_scene.blend --background --python scripts/generate_dataset.py -- --model "../models/Короб 300х200х200.stl" --output-dir output/dataset_smoke_test --config configs/dataset_config.json --images-per-model 1 --seed 42
 ```
 
 Ожидаемо: annotation `status=ok`, bbox ненулевой, manifest содержит одну строку.
@@ -289,22 +299,14 @@ Batch-генератор использует локальный deterministic r
 10. STL to PNG:
 
 ```powershell
-& "E:\SteamLibrary\steamapps\common\Blender\blender.exe" scenes/sorting_scene.blend --background --python scripts/stl_to_png.py -- --model "models/stl/Короб 300х200х200.stl" --output output/stl_to_png_test/box.png --config configs/dataset_config.json
+& "C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe" scenes/sorting_scene.blend --background --python scripts/stl_to_png.py -- --model "../models/Короб 300х200х200.stl" --output output/stl_to_png_test/box.png --config configs/dataset_config.json
 ```
 
 Ожидаемо: `output/stl_to_png_test/box.png` существует.
 
 ## Git Workflow
 
-Папка, полученная в этой среде, не является git-репозиторием. Для нормальной работы:
-
-```powershell
-git init
-git add .
-git commit -m "Implement Blender sorting pipeline"
-```
-
-Generated output находится в `.gitignore`. Если нужно хранить большие `.blend` или `.stl`, стоит обсудить Git LFS отдельно.
+Generated output находится в `.gitignore`. Если нужно хранить новые большие `.blend`, `.stl` или видео, стоит обсудить Git LFS отдельно.
 
 ## Troubleshooting Blender 5.2
 
