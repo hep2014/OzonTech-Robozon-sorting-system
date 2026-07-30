@@ -1,7 +1,10 @@
 .venv/
+.venv-yolo/
 __pycache__/
 .pytest_cache/
 *.egg-info/
+runs/
+*.pt
 results/*.json
 results/*.jsonl
 results/*.csv

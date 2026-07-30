@@ -1,0 +1,23 @@
+file,model_name,format,expected_class,expected_zone,expected_reason,expect_dimension_valid,expect_circular_section
+models/Бутылка.stl,Бутылка,stl,D,D,circular_section_detected,true,true
+models/Бутылка.stp,Бутылка,stp,D,D,circular_section_detected,true,true
+models/Короб 300х200х200.stl,Короб 300х200х200,stl,B,B,dimensions_valid_and_no_circular_section,true,false
+models/Короб 300х200х200.stp,Короб 300х200х200,stp,B,B,dimensions_valid_and_no_circular_section,true,false
+models/Короб 400х400х300.stl,Короб 400х400х300,stl,C,C,dimensions_out_of_range,false,false
+models/Короб 400х400х300.stp,Короб 400х400х300,stp,C,C,dimensions_out_of_range,false,false
+models/ЛанчБокс.stl,ЛанчБокс,stl,B,B,dimensions_valid_and_no_circular_section,true,false
+models/ЛанчБокс.stp,ЛанчБокс,stp,B,B,dimensions_valid_and_no_circular_section,true,false
+models/Мешок.stl,Мешок,stl,D,D,circular_section_detected,true,true
+models/Мешок.stp,Мешок,stp,D,D,circular_section_detected,true,true
+models/Моющее средство.STL,Моющее средство,stl,B,B,dimensions_valid_and_no_circular_section,true,false
+models/Моющее средство.stp,Моющее средство,stp,B,B,dimensions_valid_and_no_circular_section,true,false
+models/Пуфик.stl,Пуфик,stl,C,C,dimensions_out_of_range,false,false
+models/Пуфик.stp,Пуфик,stp,C,C,dimensions_out_of_range,false,false
+models/Ручка.stl,Ручка,stl,C,C,dimensions_out_of_range,false,true
+models/Ручка.stp,Ручка,stp,C,C,dimensions_out_of_range,false,true
+models/Тарелка.stl,Тарелка,stl,D,D,circular_section_detected,true,true
+models/Тарелка.stp,Тарелка,stp,D,D,circular_section_detected,true,true
+models/Цилиндр.stl,Цилиндр,stl,D,D,circular_section_detected,true,true
+models/Цилиндр.stp,Цилиндр,stp,D,D,circular_section_detected,true,true
+models/Шлем.stl,Шлем,stl,B,B,dimensions_valid_and_no_circular_section,true,false
+models/Шлем.stp,Шлем,stp,B,B,dimensions_valid_and_no_circular_section,true,false

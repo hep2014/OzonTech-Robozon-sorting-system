@@ -164,6 +164,48 @@ output/<run_id>/
 & "C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe" scenes/sorting_scene.blend --background --python scripts/generate_dataset.py -- --models-dir ../models --output-dir output/dataset --config configs/dataset_config.json --images-per-model 5 --seed 42 --continue-on-error
 ```
 
+Большой датасет для CV baseline:
+
+```powershell
+& "C:\Program Files (x86)\Steam\steamapps\common\Blender\blender.exe" scenes/sorting_scene.blend --background --python scripts/generate_dataset.py -- --models-dir ../models --output-dir output/dataset_large_100x11_seed42_visible85_20260730 --config configs/dataset_large_config.json --images-per-model 100 --seed 42 --classifier-results output/classifier_results_all_stl --continue-on-error
+```
+
+`configs/dataset_large_config.json` отличается от обычного конфига увеличенным числом попыток placement, порогом видимости `0.85` и рандомизацией света.
+
+После генерации датасета можно запустить обучаемый bbox baseline из корня репозитория:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\train_cv_bbox_baseline.py "blender_dataset\output\dataset_large_100x11_seed42_visible85_20260730"
+```
+
+Он сохраняет `model.json`, `summary.json` и `detections.csv` в `output/dataset_large_100x11_seed42_visible85_20260730/cv_baseline/rgb-warm-bbox-calibrator/`. На текущем датасете test split дает `0.713 mean IoU` против `0.680` у raw `rgb-warm` на том же split.
+
+Для перехода к YOLO/RT-DETR датасет экспортируется в YOLO detection format:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\export_yolo_dataset.py "blender_dataset\output\dataset_large_100x11_seed42_visible85_20260730" --class-mode object
+```
+
+Результат находится в `output/dataset_large_100x11_seed42_visible85_20260730/yolo/object/`: `data.yaml`, `summary.json`, `export_manifest.csv`, `images/<split>` и `labels/<split>`. Изображения по умолчанию создаются hardlink-ами, поэтому экспорт почти не увеличивает размер датасета.
+
+Проверка готовности YOLO-обучения из корня репозитория:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\train_yolo_detector.py "blender_dataset\output\dataset_large_100x11_seed42_visible85_20260730\yolo\object\data.yaml" --dry-run
+```
+
+Сравнение CV baseline:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\compare_cv_baselines.py "blender_dataset\output\dataset_large_100x11_seed42_visible85_20260730"
+```
+
+Проверка связки CV -> команда сортировки:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\run_cv_inference.py "<image.png>" --detector calibrated-rgb-warm --object-id "бутылка" --calibrator-model "blender_dataset\output\dataset_large_100x11_seed42_visible85_20260730\cv_baseline\rgb-warm-bbox-calibrator\model.json"
+```
+
 Ожидаемый результат:
 
 ```text

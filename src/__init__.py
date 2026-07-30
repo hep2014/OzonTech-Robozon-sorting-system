@@ -2,8 +2,18 @@
 
 # Публичная функция для классификации уже готового набора габаритов.
 from .classifier import classify_dimensions
-# Публичные функции высокого уровня: обработать один файл или целую папку моделей.
-from .pipeline import analyze_file, analyze_path
+
+
+def __getattr__(name: str):
+    """Лениво загрузить тяжелый CAD-пайплайн только при прямом обращении к нему."""
+
+    if name in {"analyze_file", "analyze_path"}:
+        # Геометрический pipeline тянет trimesh/CadQuery; CV/YOLO-модулям эти зависимости не нужны.
+        from .pipeline import analyze_file, analyze_path
+
+        return {"analyze_file": analyze_file, "analyze_path": analyze_path}[name]
+
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 # Явно задаем публичный API пакета, чтобы импорт со звездочкой не вытаскивал внутренние детали.
 __all__ = ["analyze_file", "analyze_path", "classify_dimensions"]

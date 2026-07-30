@@ -9,12 +9,40 @@
 
 ## Текущее состояние проекта
 
-Сейчас реализованы три рабочих слоя:
+Сейчас реализованы несколько рабочих слоев:
 
 - `src/` — Python-классификатор STL/STEP: считает ориентированные габариты, ищет круглые сечения и сохраняет JSON/CSV/JSONL.
 - `models/` — 11 пар моделей STL/STP для проверки классов B, C и D.
 - `blender_dataset/` — Blender-сцена сортировочного конвейера, preview, маршруты B/C/D, RGB/mask/depth и batch-датасет.
 - `scripts/run_end_to_end.py` — сквозной запуск из корня: модель -> JSON классификатора -> Blender-визуализация.
+- `src/cv_baseline.py`, `src/cv_learning_baseline.py`, `src/cv_inference.py` — CV-ветка: классический bbox baseline, обучаемая калибровка bbox и связка detector -> sorting command.
+- `src/yolo_export.py`, `src/yolo_runtime.py`, `scripts/train_yolo_detector.py` — optional YOLO-ветка: экспорт Blender-датасета, обучение Ultralytics YOLO и инференс через общий CLI.
+
+На 30 июля 2026 года зафиксировано текущее состояние:
+- большой Blender-датасет `dataset_large_100x11_seed42_visible85_20260730`: `1100` samples, `11` объектов, split `770 train / 165 val / 165 test`;
+- YOLO object-mode dataset экспортирован в `blender_dataset/output/dataset_large_100x11_seed42_visible85_20260730/yolo/object/`;
+- Ultralytics YOLO11n обучен на CPU `50` эпох, лучший чекпойнт на 48-й эпохе;
+- validation-only для `best.pt`: `mAP50=0.995`, `mAP75=0.967`, `mAP50-95=0.932`;
+- `scripts/run_cv_inference.py` умеет использовать YOLO object-mode: модель сама предсказывает `object_id`, затем rule-based логика формирует `class_id`, `target_zone` и команду вида `route_to_zone_d`;
+- тяжелые runtime-артефакты `.venv-yolo/`, `runs/`, `*.pt` и `blender_dataset/output/` игнорируются git-ом.
+
+Следующий основной шаг проекта - этап 4: настоящая цифровая симуляция участка сортировки вне Blender, с физикой, исполнительными механизмами, маршрутизацией B/C/D и JSON/CSV-логами. Подробное ТЗ для этой работы вынесено в `техническое задание.md`.
+
+Ожидаемые классы реальных моделей зафиксированы в `models/expected_classes.csv`. Тесты проверяют и STL, и STP версии каждой модели.
+
+| Модель | Ожидаемый класс | Причина |
+|---|---|---|
+| `Бутылка` | D | `circular_section_detected` |
+| `Короб 300х200х200` | B | `dimensions_valid_and_no_circular_section` |
+| `Короб 400х400х300` | C | `dimensions_out_of_range` |
+| `ЛанчБокс` | B | `dimensions_valid_and_no_circular_section` |
+| `Мешок` | D | `circular_section_detected` |
+| `Моющее средство` | B | `dimensions_valid_and_no_circular_section` |
+| `Пуфик` | C | `dimensions_out_of_range` |
+| `Ручка` | C | `dimensions_out_of_range` |
+| `Тарелка` | D | `circular_section_detected` |
+| `Цилиндр` | D | `circular_section_detected` |
+| `Шлем` | B | `dimensions_valid_and_no_circular_section` |
 
 Быстрая проверка классификатора:
 
@@ -116,7 +144,7 @@ Rule-based классификатор
 
 ## CV модель
 
-**Classical CV** 
+**Classical CV**
 Подходит для контролируемой сцены с фиксированной камерой и известным фоном.
 Методы:
 - сегментация объекта на фоне конвейера;
@@ -146,6 +174,154 @@ DL-модуль может использоваться для:
 - подготовки входных данных для геометрического классификатора.
 Финальная категория товара всё равно определяется rule-based модулем, а не только нейросетью.
 
+### CV baseline
+
+Первый baseline находится в `src/cv_baseline.py` и запускается через `scripts/run_cv_baseline.py`.
+
+RGB baseline ищет тёплый объект на синтетическом рендере, строит bbox и сравнивает его с Blender annotation:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\run_cv_baseline.py "blender_dataset\output\dataset_large_100x11_seed42_visible85_20260730" --detector rgb-warm
+```
+
+Oracle baseline строит bbox по готовой mask и нужен как sanity check качества датасета:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\run_cv_baseline.py "blender_dataset\output\dataset_large_100x11_seed42_visible85_20260730" --detector oracle-mask
+```
+
+Результаты сохраняются в `cv_baseline/<detector>/summary.json` и `cv_baseline/<detector>/detections.csv` внутри папки датасета.
+
+На датасете `dataset_large_100x11_seed42_visible85_20260730` стартовые метрики такие:
+
+| Detector | Samples | Mean IoU | Median IoU | IoU >= 0.50 | IoU >= 0.75 | Missed |
+|---|---:|---:|---:|---:|---:|---:|
+| `rgb-warm` | 1100 | 0.686 | 0.702 | 932 | 414 | 0 |
+| `oracle-mask` | 1100 | 0.736 | 0.742 | 993 | 522 | 0 |
+
+### Обучаемый bbox baseline
+
+Следующий шаг после классического CV baseline находится в `src/cv_learning_baseline.py` и запускается через `scripts/train_cv_bbox_baseline.py`.
+
+Сейчас это не тяжелая нейросеть, а легкая обучаемая калибровка bbox: сначала `rgb-warm` находит объект на RGB-кадре, затем линейная ridge-модель учится исправлять систематический сдвиг и размер bbox относительно Blender annotation.
+
+```powershell
+.\.venv\Scripts\python.exe scripts\train_cv_bbox_baseline.py "blender_dataset\output\dataset_large_100x11_seed42_visible85_20260730"
+```
+
+Артефакты сохраняются в `cv_baseline/rgb-warm-bbox-calibrator/` внутри датасета:
+- `model.json` - обученные веса маленькой bbox-модели;
+- `summary.json` - метрики train/val/test;
+- `detections.csv` - построчные raw и calibrated bbox.
+
+Разрез датасета детерминированный и стратифицированный по объектам: `770 train`, `165 val`, `165 test`.
+
+| Baseline | Split | Samples | Mean IoU | Median IoU | IoU >= 0.50 | IoU >= 0.75 | Missed |
+|---|---|---:|---:|---:|---:|---:|---:|
+| raw `rgb-warm` | test | 165 | 0.680 | 0.691 | 137 | 59 | 0 |
+| `rgb-warm-bbox-calibrator` | test | 165 | 0.713 | 0.759 | 147 | 87 | 0 |
+
+Калибровка заметно улучшает `Мешок`, `Тарелка`, `Моющее средство`, `Шлем`, но глобальная линейная поправка пока ухудшает тонкую `Ручка` и часть коробов. Следующий шаг для ML-ветки - object-aware калибратор или переход к настоящему детектору YOLO/RT-DETR.
+
+### YOLO export
+
+Датасет Blender можно конвертировать в YOLO detection format через `src/yolo_export.py` и `scripts/export_yolo_dataset.py`.
+
+```powershell
+.\.venv\Scripts\python.exe scripts\export_yolo_dataset.py "blender_dataset\output\dataset_large_100x11_seed42_visible85_20260730" --class-mode object
+```
+
+Поддерживаемые режимы классов:
+- `product` - один класс `product`, если CV нужен только для bbox объекта;
+- `object` - 11 классов по `object_id`, если хотим обучать detector распознавать конкретные типы товаров;
+- `zone` - классы `B`, `C`, `D`, если detector должен сразу предсказывать сортировочную зону.
+
+Экспорт создает структуру:
+
+```text
+yolo/object/
+├── data.yaml
+├── summary.json
+├── export_manifest.csv
+├── images/
+│   ├── train/
+│   ├── val/
+│   └── test/
+└── labels/
+    ├── train/
+    ├── val/
+    └── test/
+```
+
+По умолчанию изображения переносятся hardlink-ами, поэтому YOLO-датасет не дублирует гигабайты RGB-файлов. На текущем большом датасете экспорт `--class-mode object` дает `1100` samples, `11` классов и split `770 train / 165 val / 165 test`.
+
+После установки выбранного YOLO-рантайма обучение запускается от `data.yaml`, например:
+
+```powershell
+yolo detect train data="blender_dataset\output\dataset_large_100x11_seed42_visible85_20260730\yolo\object\data.yaml" model=<weights.pt> imgsz=640 epochs=50
+```
+
+В репозитории есть optional wrapper для Ultralytics YOLO:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\train_yolo_detector.py "blender_dataset\output\dataset_large_100x11_seed42_visible85_20260730\yolo\object\data.yaml" --dry-run
+```
+
+`--dry-run` проверяет `data.yaml` и наличие рантайма без обучения. Тяжелые YOLO-зависимости вынесены в `requirements-yolo.txt`; лучше ставить их в отдельное окружение, чтобы `torch/opencv` не меняли CAD-зависимости основного `.venv`. Для полного воспроизведения текущей Windows-установки есть `requirements-yolo-lock.txt`.
+
+```powershell
+python -m venv .venv-yolo
+.\.venv-yolo\Scripts\python.exe -m pip install -r requirements-yolo.txt
+.\.venv-yolo\Scripts\python.exe scripts\train_yolo_detector.py "blender_dataset\output\dataset_large_100x11_seed42_visible85_20260730\yolo\object\data.yaml" --model yolo11n.pt --epochs 50 --imgsz 640 --batch 8 --device cpu
+```
+
+Текущий обученный YOLO-эксперимент:
+- дата фиксации: `2026-07-30`;
+- runtime: `ultralytics==8.4.112`, `torch==2.13.0+cpu`, отдельное окружение `.venv-yolo`;
+- датасет: `blender_dataset/output/dataset_large_100x11_seed42_visible85_20260730/yolo/object/data.yaml`;
+- фактическая команда обучения использовала `yolo11n.pt`, `epochs=50`, `imgsz=640`, `batch=4`, `device=cpu`, `workers=0`, `seed=42`;
+- обучение заняло `2.796` часа на CPU;
+- лучший результат в `results.csv` был на 48-й эпохе: `mAP50=0.995`, `mAP50-95=0.93311`;
+- финальная 50-я эпоха: `precision=0.98358`, `recall=1.0`, `mAP50=0.995`, `mAP50-95=0.93154`;
+- отдельная validation-only проверка `best.pt` на `val` split: `samples=165`, `mAP50=0.995`, `mAP75=0.96739`, `mAP50-95=0.93226`.
+
+Основные артефакты лежат в `blender_dataset/output/dataset_large_100x11_seed42_visible85_20260730/yolo/runs/sorting_detector_full/`, но эта папка не хранится в git. Если артефакты удалены, эксперимент нужно воспроизвести командой выше, лучше с тем же `batch=4`.
+
+### CV comparison
+
+Единый отчет сравнения CV-подходов строится через `scripts/compare_cv_baselines.py`:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\compare_cv_baselines.py "blender_dataset\output\dataset_large_100x11_seed42_visible85_20260730"
+```
+
+Отчет сохраняется в `cv_baseline/comparison/`:
+- `comparison_summary.json`;
+- `comparison.csv`;
+- `comparison.md`.
+
+Сейчас сводка включает `rgb-warm`, `oracle-mask`, raw split из калибратора, `rgb-warm-bbox-calibrator` и обученный `yolo-detector`, если передать validation summary через `--yolo-summary`.
+
+### CV inference -> sorting command
+
+Связка CV-детекции с rule-based классами находится в `src/cv_inference.py` и запускается через `scripts/run_cv_inference.py`.
+
+Для classical CV нужно явно передать `--object-id`, потому что `rgb-warm` находит bbox, но не распознает тип товара:
+
+```powershell
+.\.venv\Scripts\python.exe scripts\run_cv_inference.py "<image.png>" --detector calibrated-rgb-warm --object-id "бутылка" --calibrator-model "blender_dataset\output\dataset_large_100x11_seed42_visible85_20260730\cv_baseline\rgb-warm-bbox-calibrator\model.json"
+```
+
+Результат - JSON с `bbox`, `class_id`, `target_zone` и командой исполнительной части, например `route_to_zone_d`.
+
+Для YOLO object-mode `object_id` будет браться из предсказанного класса модели:
+
+```powershell
+.\.venv-yolo\Scripts\python.exe scripts\run_cv_inference.py "<image.png>" --detector yolo --yolo-weights "<best.pt>" --yolo-class-mode object
+```
+
+Слабые места первого RGB baseline: тонкая `Ручка`, неровный `Мешок`, крупный `Шлем` и объекты, где annotation bbox описывает 3D-проекцию шире, чем видимый силуэт mask.
+
 ## Цифровая симуляция
 Цифровая симуляция должна показать полный цикл работы системы:
 1. товар появляется на конвейере;
@@ -162,6 +338,10 @@ DL-модуль может использоваться для:
 - `Blender`;
 - `AnyLogic`;
 - `SimPy`.
+
+Текущее решение для следующей реализации - делать первую рабочую физическую симуляцию на `PyBullet`. Blender остается генератором синтетических данных и визуализацией, но не должен быть единственным доказательством работы исполнительной части. В симуляции нужно проверить, что команды `route_to_zone_b`, `route_to_zone_c`, `route_to_zone_d` реально приводят объект в соответствующую зону, а сбои переводят систему в безопасный режим.
+
+Подробное техническое задание на этот этап находится в `техническое задание.md`.
 
 ## Формат результата
 Результат работы классификатора должен сохраняться в JSON.
@@ -245,36 +425,41 @@ DL-модуль может использоваться для:
 - расчёт производительности;
 - анализ рисков.
 
-## Предполагаемые шаги решения 
+## Предполагаемые шаги решения
 
-#### Этап 1 
-- описать правила классификации;
-- собрать список тестовых объектов;
-- определить ожидаемые классы;
-- зафиксировать формат результата.
+#### Этап 1 - выполнен
+- описаны правила классификации;
+- собран список тестовых объектов;
+- ожидаемые классы зафиксированы в `models/expected_classes.csv`;
+- формат результата зафиксирован как JSON с `object_id`, `class_id`, `target_zone`, `reason` и диагностическими полями.
 
-#### Этап 2
-- загрузка STL/STEP;
-- расчёт bounding box;
-- проверка габаритов;
-- проверка круга в сечении;
-- генерация JSON-результата.
+#### Этап 2 - выполнен
+- реализована загрузка STL/STEP;
+- реализован расчет bounding box;
+- реализована проверка габаритов;
+- реализована проверка круга в сечении;
+- генерируются JSON/CSV/JSONL-результаты;
+- тесты проверяют STL и STP версии 11 моделей.
 
-#### Этап 3 
-- подготовка рендеров;
-- детекция объекта;
-- сегментация объекта;
-- визуализация результата;
-- связь CV-модуля с классификатором.
+#### Этап 3 - выполнен как CV/DL baseline
+- подготовлена Blender-сцена и batch-генератор RGB/mask/depth/annotation;
+- создан большой датасет `dataset_large_100x11_seed42_visible85_20260730`;
+- реализованы `rgb-warm`, `oracle-mask` и обучаемый bbox calibrator;
+- датасет экспортирован в YOLO detection format;
+- установлен optional Ultralytics runtime в `.venv-yolo`;
+- обучен YOLO11n detector: validation `mAP50=0.995`, `mAP75=0.967`, `mAP50-95=0.932`;
+- реализована связка `run_cv_inference.py`: detector -> `object_id` -> rule-based class -> sorting command.
 
-#### Этап 4 
-- выбор механизма;
-- цифровая модель участка;
-- симуляция перемещения объекта;
-- маршрутизация в B/C/D.
+#### Этап 4 - текущий следующий этап
+- выбрать и зафиксировать физический движок первой симуляции: рекомендуемый вариант `PyBullet`;
+- создать цифровую модель участка: конвейер, зона камеры, зона сортировки, зоны B/C/D, актуаторы C/D;
+- описать входы симуляции: результат CV/classifier JSON, команда маршрутизации, параметры объекта и seed;
+- реализовать движение объекта по конвейеру и физическое перенаправление в B/C/D;
+- сохранить `simulation_result.json`, `events.csv`, `trajectory.csv` и, опционально, preview/video;
+- добавить acceptance-тесты для маршрутов B/C/D и безопасного режима.
 
-#### Этап 5 
-- единый пайплайн;
-- передача результата классификации в симуляцию;
-- сохранение логов и метрик;
-- подготовка демонстрационного сценария.
+#### После этапа 4
+- собрать единый демонстрационный сценарий: изображение или модель -> CV/classifier -> команда -> физическая симуляция;
+- обновить README фактическими командами запуска симуляции;
+- сохранить метрики качества детекции и метрики симуляции;
+- подготовить короткий отчет о рисках: ошибки детекции, задержка актуатора, столкновения, объект не распознан.
