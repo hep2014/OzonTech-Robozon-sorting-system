@@ -1,0 +1,15 @@
+{
+  "detector": "manual",
+  "image_file": "tests/fixtures/unknown.png",
+  "bbox": [10, 20, 110, 160],
+  "confidence": 0.95,
+  "object_id": "короб_300х200х200",
+  "class_id": "B",
+  "class_name": "Подходит для сортировки",
+  "target_zone": "B",
+  "command": "manual_review",
+  "reason": "manual_check_required",
+  "status": "ok",
+  "error": null,
+  "dimensions_mm": [300, 200, 200]
+}
