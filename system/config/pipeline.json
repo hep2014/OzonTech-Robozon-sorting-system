@@ -1,0 +1,53 @@
+{
+  "app": {
+    "name": "Sorting System Control",
+    "version": "1.0.0",
+    "description": "Единый back+front продукт для классификации товара и запуска симуляции сортировки."
+  },
+  "paths": {
+    "expected_classes": "system/models/expected_classes.csv",
+    "storage_dir": "backend/storage",
+    "uploads_dir": "backend/storage/uploads",
+    "runs_dir": "backend/runs",
+    "results_dir": "backend/results",
+    "frontend_dist": "frontend/dist"
+  },
+  "classification": {
+    "min_dimensions_mm": [
+      10.0,
+      10.0,
+      10.0
+    ],
+    "max_dimensions_mm": [
+      450.0,
+      320.0,
+      320.0
+    ],
+    "strict_dimension_limits": true,
+    "circularity_threshold": 0.8
+  },
+  "cv": {
+    "detector": "yolo_object",
+    "yolo_weights": "system/models/sorting_detector.pt",
+    "yolo_class_mode": "object",
+    "yolo_confidence": 0.45,
+    "yolo_imgsz": 640,
+    "yolo_device": "cpu",
+    "fallback_detector": "visual_baseline"
+  },
+  "simulation": {
+    "mode": "gui",
+    "seed": 42,
+    "max_seconds": 10.0,
+    "confidence_threshold": 0.5,
+    "realtime": true,
+    "gui_linger_seconds": 4.0,
+    "save_events": true,
+    "save_trajectory": true
+  },
+  "routing": {
+    "B": "route_to_zone_b",
+    "C": "route_to_zone_c",
+    "D": "route_to_zone_d"
+  }
+}

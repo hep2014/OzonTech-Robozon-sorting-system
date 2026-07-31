@@ -1,0 +1,23 @@
+file,model_name,format,expected_class,expected_zone,expected_reason,expect_dimension_valid,expect_circular_section
+system/models/Бутылка.stl,Бутылка,stl,D,D,circular_section_detected,true,true
+system/models/Бутылка.stp,Бутылка,stp,D,D,circular_section_detected,true,true
+system/models/Короб 300х200х200.stl,Короб 300х200х200,stl,B,B,dimensions_valid_and_no_circular_section,true,false
+system/models/Короб 300х200х200.stp,Короб 300х200х200,stp,B,B,dimensions_valid_and_no_circular_section,true,false
+system/models/Короб 400х400х300.stl,Короб 400х400х300,stl,C,C,dimensions_out_of_range,false,false
+system/models/Короб 400х400х300.stp,Короб 400х400х300,stp,C,C,dimensions_out_of_range,false,false
+system/models/ЛанчБокс.stl,ЛанчБокс,stl,B,B,dimensions_valid_and_no_circular_section,true,false
+system/models/ЛанчБокс.stp,ЛанчБокс,stp,B,B,dimensions_valid_and_no_circular_section,true,false
+system/models/Мешок.stl,Мешок,stl,D,D,circular_section_detected,true,true
+system/models/Мешок.stp,Мешок,stp,D,D,circular_section_detected,true,true
+system/models/Моющее средство.STL,Моющее средство,stl,B,B,dimensions_valid_and_no_circular_section,true,false
+system/models/Моющее средство.stp,Моющее средство,stp,B,B,dimensions_valid_and_no_circular_section,true,false
+system/models/Пуфик.stl,Пуфик,stl,C,C,dimensions_out_of_range,false,false
+system/models/Пуфик.stp,Пуфик,stp,C,C,dimensions_out_of_range,false,false
+system/models/Ручка.stl,Ручка,stl,C,C,dimensions_out_of_range,false,true
+system/models/Ручка.stp,Ручка,stp,C,C,dimensions_out_of_range,false,true
+system/models/Тарелка.stl,Тарелка,stl,D,D,circular_section_detected,true,true
+system/models/Тарелка.stp,Тарелка,stp,D,D,circular_section_detected,true,true
+system/models/Цилиндр.stl,Цилиндр,stl,D,D,circular_section_detected,true,true
+system/models/Цилиндр.stp,Цилиндр,stp,D,D,circular_section_detected,true,true
+system/models/Шлем.stl,Шлем,stl,B,B,dimensions_valid_and_no_circular_section,true,false
+system/models/Шлем.stp,Шлем,stp,B,B,dimensions_valid_and_no_circular_section,true,false

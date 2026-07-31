@@ -1,3 +1,0 @@
-# Optional YOLO runtime. Лучше ставить в отдельное окружение, чтобы torch/opencv не меняли CAD-зависимости основного venv.
-ultralytics==8.4.112
-scipy==1.18.0

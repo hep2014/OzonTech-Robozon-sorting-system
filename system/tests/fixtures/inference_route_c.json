@@ -1,0 +1,15 @@
+{
+  "detector": "manual",
+  "image_file": "system/tests/fixtures/route_c.png",
+  "bbox": [12, 24, 150, 190],
+  "confidence": 0.93,
+  "object_id": "короб_400х400х300",
+  "class_id": "C",
+  "class_name": "Не подходит для сортировки по габаритам",
+  "target_zone": "C",
+  "command": "route_to_zone_c",
+  "reason": "dimensions_out_of_range",
+  "status": "ok",
+  "error": null,
+  "dimensions_mm": [400, 400, 300]
+}
