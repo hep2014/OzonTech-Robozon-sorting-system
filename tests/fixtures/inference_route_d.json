@@ -1,0 +1,15 @@
+{
+  "detector": "manual",
+  "image_file": "tests/fixtures/route_d.png",
+  "bbox": [20, 30, 120, 210],
+  "confidence": 0.97,
+  "object_id": "бутылка",
+  "class_id": "D",
+  "class_name": "Не подходит для сортировки без доупаковки",
+  "target_zone": "D",
+  "command": "route_to_zone_d",
+  "reason": "circular_section_detected",
+  "status": "ok",
+  "error": null,
+  "dimensions_mm": [80, 80, 300]
+}
