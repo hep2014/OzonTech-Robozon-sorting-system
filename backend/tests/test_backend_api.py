@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 from PIL import Image
 
 import backend.main as backend_main
+from backend.services import animation_service, config_service
 from system.product_pipeline import load_product_config
 
 
@@ -27,9 +28,9 @@ def make_test_client(tmp_path, monkeypatch):
     config["cv"]["detector"] = "visual_baseline"
     config_path = tmp_path / "pipeline.json"
     config_path.write_text(json.dumps(config, ensure_ascii=False), encoding="utf-8")
-    monkeypatch.setattr(backend_main, "CONFIG_PATH", config_path)
-    monkeypatch.setattr(backend_main, "CONFIG", config)
-    monkeypatch.setattr(backend_main, "_animation_config", lambda: load_product_config(config_path))
+    monkeypatch.setattr(config_service, "CONFIG_PATH", config_path)
+    monkeypatch.setattr(config_service, "CONFIG", config)
+    monkeypatch.setattr(animation_service, "animation_config", lambda: load_product_config(config_path))
     return TestClient(backend_main.app), config
 
 

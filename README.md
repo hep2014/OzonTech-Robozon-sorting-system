@@ -5,10 +5,12 @@
 ## Структура проекта
 
 - `backend/` - FastAPI backend, HTTP API, загрузка файлов и запуск пайплайна.
+  - `backend/Dockerfile` - контейнер backend с Python, системными GUI-библиотеками и ядром `system`.
   - `backend/storage/uploads/` - пользовательские CAD-файлы и изображения.
   - `backend/runs/` - технические артефакты выполненных запусков.
   - `backend/results/` - диагностические и проверочные результаты.
 - `frontend/` - Vite/TypeScript панель управления.
+  - `frontend/Dockerfile` - сборка Vite-приложения и отдача через nginx.
   - `frontend/package.json` и `frontend/node_modules/` - npm-окружение интерфейса.
   - `frontend/dist/` - сборка панели, которую backend может отдавать как статический frontend.
 - `system/` - основное ядро: геометрия, CV baseline, классификация, контракты и PyBullet-симуляция.
@@ -96,6 +98,43 @@ npm --prefix frontend run dev
 ```text
 http://127.0.0.1:5173/
 ```
+
+## Docker
+
+Общий запуск backend и frontend:
+
+```powershell
+docker compose up --build
+```
+
+После старта:
+
+```text
+frontend: http://127.0.0.1:5173/
+backend:  http://127.0.0.1:8000/api/health
+```
+
+Compose поднимает два сервиса:
+
+- `backend` - FastAPI + `system`, порт `8000`, bind-mount папок `backend/storage`, `backend/runs`, `backend/results`.
+- `frontend` - nginx со сборкой Vite, порт `5173`, проксирует `/api` в backend-контейнер.
+
+Для PyBullet GUI внутри Docker нужен дисплей хоста.
+
+Linux:
+
+```bash
+xhost +local:docker
+DISPLAY=$DISPLAY docker compose -f docker-compose.yml -f docker-compose.linux.yml up --build
+```
+
+После работы можно закрыть доступ:
+
+```bash
+xhost -local:docker
+```
+
+Windows: запустите X-сервер, например VcXsrv или X410, с разрешением подключений от Docker. В `docker-compose.yml` по умолчанию используется `DISPLAY=host.docker.internal:0.0`.
 
 После сборки frontend backend может отдавать панель из `frontend/dist`:
 
