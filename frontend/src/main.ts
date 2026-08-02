@@ -58,6 +58,7 @@ const state: {
   activeTab: TabId;
   selectedCadId: string;
   selectedImageId: string;
+  selectionCleared: Record<FileKind, boolean>;
   imageObjectHint: string;
   dragTarget: TabId | null;
   activeRun: PipelineRun | null;
@@ -70,6 +71,7 @@ const state: {
   activeTab: "image",
   selectedCadId: "",
   selectedImageId: "",
+  selectionCleared: { cad: false, images: false },
   imageObjectHint: "",
   dragTarget: null,
   activeRun: null,
@@ -175,13 +177,14 @@ function inputPanelView(): string {
 function uploadDropzoneView(): string {
   const isCad = state.activeTab === "cad";
   const isActive = state.dragTarget === state.activeTab;
+  const file = selectedFile();
   return `
     <label class="dropzone ${isActive ? "drag-active" : ""}" data-dropzone="${state.activeTab}">
       <input id="file-input" type="file" accept="${isCad ? ".stl,.stp,.step" : ".png,.jpg,.jpeg,.bmp,.webp,image/*"}" />
       <span class="drop-icon">${isCad ? "3D" : "Фото"}</span>
       <span>
         <strong>${isCad ? "Загрузить 3D-модель" : "Загрузить фото товара"}</strong>
-        <small>${isCad ? "Поддерживаются STEP, STP и STL" : "Система определит, куда направить товар"}</small>
+        <small>${dropzoneHint(isCad, Boolean(file))}</small>
       </span>
     </label>
   `;
@@ -209,6 +212,10 @@ function selectedFileView(file: StoredFile): string {
           `
           : ""
       }
+      <div class="selected-actions">
+        <button id="replace-file" class="secondary-button" type="button">${isImage ? "Загрузить другое фото" : "Загрузить другую модель"}</button>
+        <button id="reset-file" class="ghost-button" type="button">Сбросить выбор</button>
+      </div>
       <button id="run-animation" data-testid="run-animation" class="launch-button" ${runDisabled() ? "disabled" : ""} type="button">
         ${runButtonText()}
       </button>
@@ -217,11 +224,12 @@ function selectedFileView(file: StoredFile): string {
 }
 
 function emptySelectionView(): string {
+  const hasActiveFiles = activeFiles().length > 0;
   const hasOtherFiles = state.activeTab === "cad" ? state.storage.images.length > 0 : state.storage.cad.length > 0;
   return `
     <div class="empty-selection">
       <strong>${state.activeTab === "cad" ? "3D-модель не выбрана" : "Фото не выбрано"}</strong>
-        <span>${hasOtherFiles ? "Переключите тип файла или загрузите новый товар." : "Загрузите файл, чтобы запустить сортировку."}</span>
+        <span>${emptySelectionText(hasActiveFiles, hasOtherFiles)}</span>
     </div>
   `;
 }
@@ -322,7 +330,7 @@ function bindEvents(): void {
   document.querySelectorAll<HTMLButtonElement>("[data-tab]").forEach((button) => {
     button.addEventListener("click", () => {
       state.activeTab = button.dataset.tab as TabId;
-      normalizeSelection();
+      normalizeSelection({ allowTabFallback: false });
       render();
     });
   });
@@ -331,6 +339,10 @@ function bindEvents(): void {
     state.imageObjectHint = event.currentTarget.value;
   });
   document.querySelector<HTMLButtonElement>("#run-animation")?.addEventListener("click", () => runSelectedAnimation());
+  document.querySelector<HTMLButtonElement>("#replace-file")?.addEventListener("click", () => {
+    document.querySelector<HTMLInputElement>("#file-input")?.click();
+  });
+  document.querySelector<HTMLButtonElement>("#reset-file")?.addEventListener("click", () => resetSelectedFile());
   document.querySelector<HTMLButtonElement>("#refresh-storage")?.addEventListener("click", () => refreshStorage());
   document.querySelectorAll<HTMLButtonElement>("[data-file-id]").forEach((button) => {
     button.addEventListener("click", () => selectStoredFile(button.dataset.fileKind as FileKind, button.dataset.fileId || ""));
@@ -380,14 +392,17 @@ async function boot(): Promise<void> {
 
 async function uploadFromInput(input: HTMLInputElement): Promise<void> {
   const file = input.files?.[0];
-  if (!file) {
-    return;
+  try {
+    if (file) {
+      await uploadFile(file);
+    }
+  } finally {
+    input.value = "";
   }
-  await uploadFile(file);
-  input.value = "";
 }
 
 async function uploadFile(file: File): Promise<void> {
+  const targetKind = activeKind();
   state.loading = true;
   state.error = null;
   state.message = null;
@@ -395,7 +410,7 @@ async function uploadFile(file: File): Promise<void> {
   try {
     const body = new FormData();
     body.append("file", file);
-    const endpoint = state.activeTab === "cad" ? "/api/storage/cad" : "/api/storage/image";
+    const endpoint = targetKind === "cad" ? "/api/storage/cad" : "/api/storage/image";
     const saved = await request<StoredFile>(endpoint, { method: "POST", body });
     selectStoredFile(saved.kind, saved.id, false);
     await refreshStorage(false);
@@ -417,16 +432,27 @@ async function refreshStorage(shouldRender = true): Promise<void> {
   }
 }
 
-function normalizeSelection(): void {
+function normalizeSelection(options: { allowTabFallback?: boolean } = {}): void {
+  const allowTabFallback = options.allowTabFallback ?? true;
   if (!state.storage.cad.some((file) => file.id === state.selectedCadId)) {
-    state.selectedCadId = state.storage.cad[0]?.id || "";
+    state.selectedCadId = state.selectionCleared.cad ? "" : state.storage.cad[0]?.id || "";
   }
   if (!state.storage.images.some((file) => file.id === state.selectedImageId)) {
-    state.selectedImageId = state.storage.images[0]?.id || "";
+    state.selectedImageId = state.selectionCleared.images ? "" : state.storage.images[0]?.id || "";
+  }
+
+  if (state.selectedCadId) {
+    state.selectionCleared.cad = false;
+  }
+  if (state.selectedImageId) {
+    state.selectionCleared.images = false;
   }
 
   const activeFileExists = state.activeTab === "cad" ? Boolean(state.selectedCadId) : Boolean(state.selectedImageId);
   if (activeFileExists) {
+    return;
+  }
+  if (!allowTabFallback || state.selectionCleared[activeKind()]) {
     return;
   }
   if (state.selectedImageId) {
@@ -444,9 +470,28 @@ function selectStoredFile(kind: FileKind, fileId: string, shouldRender = true): 
     state.selectedImageId = fileId;
     state.activeTab = "image";
   }
+  state.selectionCleared[kind] = false;
+  state.activeRun = null;
+  state.error = null;
+  state.message = null;
   if (shouldRender) {
     render();
   }
+}
+
+function resetSelectedFile(): void {
+  const kind = activeKind();
+  if (kind === "cad") {
+    state.selectedCadId = "";
+  } else {
+    state.selectedImageId = "";
+    state.imageObjectHint = "";
+  }
+  state.selectionCleared[kind] = true;
+  state.activeRun = null;
+  state.error = null;
+  state.message = "Выбор сброшен. Можно загрузить новый файл.";
+  render();
 }
 
 async function runSelectedAnimation(): Promise<void> {
@@ -509,6 +554,14 @@ function selectedFile(): StoredFile | null {
   return state.storage.images.find((file) => file.id === state.selectedImageId) || null;
 }
 
+function activeFiles(): StoredFile[] {
+  return state.activeTab === "cad" ? state.storage.cad : state.storage.images;
+}
+
+function activeKind(): FileKind {
+  return state.activeTab === "cad" ? "cad" : "images";
+}
+
 function runDisabled(): boolean {
   return state.loading || !selectedFile() || !state.health?.pybullet;
 }
@@ -543,6 +596,23 @@ function fileCountLabel(count: number): string {
     return `${count} файла`;
   }
   return `${count} файлов`;
+}
+
+function dropzoneHint(isCad: boolean, hasSelectedFile: boolean): string {
+  if (isCad) {
+    return hasSelectedFile ? "Можно заменить текущую модель или перетащить новую" : "Поддерживаются STEP, STP и STL";
+  }
+  return hasSelectedFile ? "Можно заменить текущее фото или перетащить новое" : "Система определит, куда направить товар";
+}
+
+function emptySelectionText(hasActiveFiles: boolean, hasOtherFiles: boolean): string {
+  if (hasActiveFiles) {
+    return "Выбор сброшен. Загрузите новый файл или выберите сохраненный из хранилища.";
+  }
+  if (hasOtherFiles) {
+    return "Переключите тип файла или загрузите новый товар.";
+  }
+  return "Загрузите файл, чтобы запустить сортировку.";
 }
 
 function shortName(value: string): string {

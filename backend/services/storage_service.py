@@ -7,8 +7,8 @@ from typing import Any, Literal
 
 from fastapi import HTTPException, UploadFile
 
-from system.geometry import SUPPORTED_EXTENSIONS
-from system.product_pipeline import SUPPORTED_IMAGE_EXTENSIONS
+from system.scripts.geometry import SUPPORTED_EXTENSIONS
+from system.scripts.product_pipeline import SUPPORTED_IMAGE_EXTENSIONS
 
 from .config_service import current_config, project_path
 

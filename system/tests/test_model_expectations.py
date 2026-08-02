@@ -3,8 +3,8 @@ from pathlib import Path
 
 import pytest
 
-from system.geometry import SUPPORTED_EXTENSIONS
-from system.pipeline import analyze_file
+from system.scripts.geometry import SUPPORTED_EXTENSIONS
+from system.scripts.pipeline import analyze_file
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]

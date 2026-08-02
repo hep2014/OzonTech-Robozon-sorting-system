@@ -1,6 +1,6 @@
 ﻿import json
 
-from system.cv_compare import collect_comparison_rows, format_optional_float
+from system.scripts.cv_compare import collect_comparison_rows, format_optional_float
 
 
 def test_collect_comparison_rows_reads_classical_and_calibrator_summaries(tmp_path):

@@ -4,7 +4,7 @@ from typing import Any, Literal
 
 from fastapi import HTTPException
 
-from system.product_pipeline import run_image_pipeline, run_manual_simulation, run_model_pipeline
+from system.scripts.product_pipeline import run_image_pipeline, run_manual_simulation, run_model_pipeline
 
 from .config_service import animation_config
 from .storage_service import resolve_stored_file

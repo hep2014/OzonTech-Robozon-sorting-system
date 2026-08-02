@@ -1,8 +1,8 @@
 ﻿import pytest
 
 
-from system.classifier import classify_dimensions, dimensions_are_valid
-from system.config import SortingConfig
+from system.scripts.classifier import classify_dimensions, dimensions_are_valid
+from system.scripts.config import SortingConfig
 
 
 def test_valid_box_goes_to_b():

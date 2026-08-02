@@ -1,6 +1,6 @@
 ﻿import numpy as np
 
-from system.cv_baseline import (
+from system.scripts.cv_baseline import (
     BoundingBox,
     RGBWarmDetectorConfig,
     bbox_from_binary_mask,

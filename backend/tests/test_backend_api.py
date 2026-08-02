@@ -10,7 +10,7 @@ from PIL import Image
 
 import backend.main as backend_main
 from backend.services import animation_service, config_service
-from system.product_pipeline import load_product_config
+from system.scripts.product_pipeline import load_product_config
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]

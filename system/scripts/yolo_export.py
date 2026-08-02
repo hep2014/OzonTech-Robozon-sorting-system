@@ -10,8 +10,8 @@ from typing import Any, Iterable, Literal
 
 from PIL import Image
 
-from system.cv_baseline import BoundingBox, bbox_from_manifest_row, resolve_manifest_path
-from system.cv_learning_baseline import SplitConfig, split_rows_by_object
+from .cv_baseline import BoundingBox, bbox_from_manifest_row, resolve_manifest_path
+from .cv_learning_baseline import SplitConfig, split_rows_by_object
 
 
 ClassMode = Literal["product", "object", "zone"]

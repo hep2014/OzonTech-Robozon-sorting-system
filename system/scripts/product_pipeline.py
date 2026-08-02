@@ -12,12 +12,12 @@ from .config import SortingConfig
 from .geometry import SUPPORTED_EXTENSIONS
 from .models import AnalysisResult
 from .pipeline import analyze_file
-from .simulation.config import SimulationConfig
-from .simulation.contracts import InferenceResult
-from .simulation.runner import run_simulation
+from ..simulation.config import SimulationConfig
+from ..simulation.contracts import InferenceResult
+from ..simulation.runner import run_simulation
 
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_CONFIG_PATH = PROJECT_ROOT / "system" / "config" / "pipeline.json"
 SUPPORTED_IMAGE_EXTENSIONS = {".bmp", ".jpeg", ".jpg", ".png", ".webp"}
 

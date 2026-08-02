@@ -10,7 +10,7 @@ from typing import Any, Iterable
 import numpy as np
 from PIL import Image
 
-from system.cv_baseline import (
+from .cv_baseline import (
     BoundingBox,
     bbox_from_manifest_row,
     bbox_iou,

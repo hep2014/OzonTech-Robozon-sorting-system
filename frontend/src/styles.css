@@ -424,6 +424,35 @@ input[type="text"]:focus {
   box-shadow: 0 0 0 4px rgba(0, 91, 255, 0.12);
 }
 
+.selected-actions {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.secondary-button,
+.ghost-button {
+  min-height: 42px;
+  border-radius: 14px;
+  padding: 0 14px;
+  font-weight: 900;
+  transition:
+    background 160ms ease,
+    transform 160ms ease;
+}
+
+.secondary-button {
+  background: #eaf1ff;
+  color: var(--blue);
+}
+
+.ghost-button {
+  border: 1px solid #ffd0de;
+  background: #fff3f7;
+  color: #bf1648;
+}
+
 .launch-button {
   grid-column: 1 / -1;
   min-height: 54px;
@@ -439,6 +468,8 @@ input[type="text"]:focus {
 }
 
 .launch-button:hover:not(:disabled),
+.secondary-button:hover,
+.ghost-button:hover,
 .refresh-button:hover,
 .product-card:hover {
   transform: translateY(-1px);

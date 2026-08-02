@@ -3,9 +3,9 @@ from pathlib import Path
 
 from PIL import Image
 
-from system.cv_baseline import BoundingBox
-from system.cv_learning_baseline import SplitConfig
-from system.yolo_export import bbox_to_yolo_xywh, build_yolo_class_map, export_yolo_dataset
+from system.scripts.cv_baseline import BoundingBox
+from system.scripts.cv_learning_baseline import SplitConfig
+from system.scripts.yolo_export import bbox_to_yolo_xywh, build_yolo_class_map, export_yolo_dataset
 
 
 def test_bbox_to_yolo_xywh_normalizes_coordinates():

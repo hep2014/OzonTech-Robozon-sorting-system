@@ -3,8 +3,8 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from system.cv_baseline import BoundingBox, detect_visual_features_from_rgb
-from system.cv_inference import (
+from system.scripts.cv_baseline import BoundingBox, detect_visual_features_from_rgb
+from system.scripts.cv_inference import (
     ExpectedObjectClass,
     infer_with_rgb_detector,
     infer_with_yolo_detector,
@@ -12,7 +12,7 @@ from system.cv_inference import (
     routing_command_for_zone,
     safe_identifier,
 )
-from system.yolo_runtime import YoloDetection
+from system.scripts.yolo_runtime import YoloDetection
 
 
 def test_safe_identifier_matches_dataset_slug_style():
@@ -98,7 +98,7 @@ def test_yolo_detector_keeps_visual_explanation(tmp_path, monkeypatch):
     }
 
     monkeypatch.setattr(
-        "system.cv_inference.predict_yolo_detections",
+        "system.scripts.cv_inference.predict_yolo_detections",
         lambda **_kwargs: [YoloDetection(0, "box", 0.83, BoundingBox(54, 38, 90, 66))],
     )
 
@@ -134,7 +134,7 @@ def test_yolo_detector_uses_dimension_hint_as_priority_override(tmp_path, monkey
     }
 
     monkeypatch.setattr(
-        "system.cv_inference.predict_yolo_detections",
+        "system.scripts.cv_inference.predict_yolo_detections",
         lambda **_kwargs: [YoloDetection(0, "bottle", 0.81, BoundingBox(54, 38, 90, 66))],
     )
 

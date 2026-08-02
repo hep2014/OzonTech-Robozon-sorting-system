@@ -3,9 +3,9 @@
 import numpy as np
 from PIL import Image
 
-from system.models import AnalysisResult
-from system.pipeline import analyze_file
-from system.product_pipeline import (
+from system.scripts.models import AnalysisResult
+from system.scripts.pipeline import analyze_file
+from system.scripts.product_pipeline import (
     analysis_to_inference,
     load_product_config,
     run_image_pipeline,

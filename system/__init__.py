@@ -1,7 +1,7 @@
 """MVP сортировки STL/STEP-моделей по габаритам и круглым сечениям."""
 
 # Публичная функция для классификации уже готового набора габаритов.
-from .classifier import classify_dimensions
+from .scripts.classifier import classify_dimensions
 
 
 def __getattr__(name: str):
@@ -9,7 +9,7 @@ def __getattr__(name: str):
 
     if name in {"analyze_file", "analyze_path"}:
         # Геометрический pipeline тянет trimesh/CadQuery; CV/YOLO-модулям эти зависимости не нужны.
-        from .pipeline import analyze_file, analyze_path
+        from .scripts.pipeline import analyze_file, analyze_path
 
         return {"analyze_file": analyze_file, "analyze_path": analyze_path}[name]
 

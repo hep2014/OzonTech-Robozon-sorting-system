@@ -3,9 +3,9 @@
 import numpy as np
 import trimesh
 
-from system.config import SortingConfig
-from system.geometry import analyze_geometry, contour_circularity
-from system.pipeline import analyze_file, analyze_path
+from system.scripts.config import SortingConfig
+from system.scripts.geometry import analyze_geometry, contour_circularity
+from system.scripts.pipeline import analyze_file, analyze_path
 
 
 def export_stl(mesh: trimesh.Trimesh, path: Path) -> Path:

@@ -1,7 +1,7 @@
 ﻿import numpy as np
 
-from system.cv_baseline import BoundingBox, bbox_iou
-from system.cv_learning_baseline import (
+from system.scripts.cv_baseline import BoundingBox, bbox_iou
+from system.scripts.cv_learning_baseline import (
     SplitConfig,
     bbox_from_normalized,
     bbox_to_feature_vector,

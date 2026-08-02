@@ -7,12 +7,12 @@ from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import Any, Literal
 
-from system.classifier import dimensions_are_valid
-from system.config import SortingConfig
-from system.cv_baseline import BoundingBox, VisualObjectFeatures, detect_visual_features_from_rgb
-from system.cv_learning_baseline import BBoxCalibrationModel
-from system.models import CLASS_NAMES
-from system.yolo_runtime import predict_yolo_detections
+from .classifier import dimensions_are_valid
+from .config import SortingConfig
+from .cv_baseline import BoundingBox, VisualObjectFeatures, detect_visual_features_from_rgb
+from .cv_learning_baseline import BBoxCalibrationModel
+from .models import CLASS_NAMES
+from .yolo_runtime import predict_yolo_detections
 
 
 DetectorMode = Literal["rgb-warm", "calibrated-rgb-warm", "yolo"]

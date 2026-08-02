@@ -7,7 +7,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
-from system.cv_baseline import BoundingBox
+from .cv_baseline import BoundingBox
 
 
 @dataclass(frozen=True, slots=True)

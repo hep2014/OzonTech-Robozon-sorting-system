@@ -4,7 +4,7 @@ import os
 from pathlib import Path
 from typing import Any
 
-from system.product_pipeline import DEFAULT_CONFIG_PATH, PROJECT_ROOT, load_product_config
+from system.scripts.product_pipeline import DEFAULT_CONFIG_PATH, PROJECT_ROOT, load_product_config
 
 
 CONFIG_PATH = Path(os.environ.get("SORTING_CONFIG_PATH", DEFAULT_CONFIG_PATH))

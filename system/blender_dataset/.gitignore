@@ -10,7 +10,13 @@ __pycache__/
 .vscode/
 .idea/
 output/
+output.*
+dataset/
+datasets/
 tmp/
 temp/
 *.tmp
 *.log
+*.rar
+*.zip
+*.7z
